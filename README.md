@@ -28,7 +28,7 @@ accepts `localhost` return URLs.
 
 ## Deploy
 
-Any host that runs a Docker container with a persistent disk works (Fly.io, Railway, Render, a VPS).
+Step-by-step Fly.io setup and DNS for crib.gg: see [DEPLOY.md](DEPLOY.md). Any other Docker host with a persistent disk works too:
 
 ```bash
 docker build -t cribgg .

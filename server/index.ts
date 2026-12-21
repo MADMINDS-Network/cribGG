@@ -21,6 +21,16 @@ const FLOORS = new Set(['wood', 'concrete', 'checker', 'carpet']);
 const HEX_RE = /^#[0-9a-f]{6}$/i;
 
 const app = new Hono();
+// Send www.crib.gg to crib.gg, so login cookies and Steam's return URL always use one host.
+app.use('*', async (c, next) => {
+  const host = c.req.header('host') ?? '';
+  const canonical = new URL(config.baseUrl).host;
+  if (config.isProd && host === `www.${canonical}`) {
+    const url = new URL(c.req.url);
+    return c.redirect(`${config.baseUrl}${url.pathname}${url.search}`, 301);
+  }
+  await next();
+});
 app.use('*', secureHeaders({ crossOriginResourcePolicy: false, crossOriginEmbedderPolicy: false }));
 
 async function currentUser(c: Context): Promise<string | null> {
@@ -73,6 +83,8 @@ app.post('/auth/logout', (c) => {
 });
 
 // ---------- API ----------
+
+app.get('/healthz', (c) => c.text('ok'));
 
 app.get('/api/config', (c) => c.json({ demoMode: config.demoMode, baseUrl: config.baseUrl }));
 
